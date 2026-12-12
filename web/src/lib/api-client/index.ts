@@ -3,6 +3,7 @@ export {
   API_BASE_URL,
   ensureCsrfCookie,
   postForFile,
+  getForFile,
   setUnauthorizedHandler,
   resetApiClientState,
   type RequestOptions,

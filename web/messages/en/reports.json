@@ -57,11 +57,12 @@
     "member": "Member",
     "total": "Total to pay",
     "creditNote": "Credit {amount} from last month is already taken off.",
-    "empty": "Nobody has anything to pay."
+    "empty": "Nobody has anything to pay.",
+    "part": "Part 2 · {month}: add the new fixed bills and recalculate"
   },
   "expenses": {
-    "title": "All expenses",
-    "subtitle": "Every approved expense, by date.",
+    "title": "Every expense in {month}",
+    "subtitle": "Every approved expense, by date, and where the money came from.",
     "date": "Date",
     "category": "Category",
     "paidBy": "Paid by",
@@ -69,7 +70,11 @@
     "amount": "Amount",
     "cashPool": "Shared cash",
     "total": "Total",
-    "empty": "No expenses this month."
+    "empty": "No expenses this month.",
+    "cameFrom": "Money came from",
+    "messCash": "Mess cash",
+    "ownPocket": "{name} (own pocket)",
+    "split": "from mess cash {cash}, from own pockets {pocket}"
   },
   "meals": {
     "title": "Meals",
@@ -113,12 +118,46 @@
     "none": "No payments",
     "spentOwn": "Spent from own pocket",
     "total": "Total put in",
-    "grand": "Everyone"
+    "grand": "Everyone",
+    "listTitle": "Money paid to the manager in {month}"
   },
   "fromCash": {
     "title": "Paid from the mess cash",
     "subtitle": "Bills and shopping paid out of the manager's hand.",
     "empty": "Nothing was paid from the mess cash this month.",
     "total": "Total from cash"
+  },
+  "account": {
+    "title": "{month}: the final account",
+    "subtitle": "Balance = carried in + paid in + spent from own pocket − charged + spare cash shared at close.",
+    "carried": "Carried in",
+    "spare": "Spare cash shared",
+    "total": "Everyone",
+    "check": "Credit {credit} and due {due} differ because the mess holds {cash} in cash and {unpaid} of bills were charged but not yet paid out."
+  },
+  "pdfFailed": "The PDF could not be downloaded. Please try again.",
+  "steps": {
+    "one": "Step 1",
+    "two": "Step 2",
+    "three": "Step 3",
+    "expenseTitle": "{month}: total expense and each person's share",
+    "paidTitle": "{month}: what each person paid, then the result",
+    "nextTitle": "{month} starts: new bills, then what each person pays",
+    "total": "Total",
+    "rounding": "Rounding to whole taka",
+    "ownShareTotal": "Each person's share",
+    "ownShare": "Own share (step 1)",
+    "spentTotal": "Total spent this month: {amount}.",
+    "balance": "{month} balance",
+    "credit": "Credit",
+    "due": "Due",
+    "settled": "Settled",
+    "checkCash": "Total credit {credit}, total due {due}. The difference is the {cash} cash the manager holds, which belongs to the members.",
+    "checkUnpaid": "Total credit {credit}, total due {due}. The manager holds {cash} in cash and {unpaid} of bills were charged but not paid out.",
+    "nextBills": "{month} bills",
+    "carryLine": "− {month} credit / + {month} due",
+    "toPay": "To pay in {month}",
+    "carryNote": "A minus in the credit / due line is credit left over from {month}; it is taken off what the person pays.",
+    "food": "Food (by meals)"
   }
 }

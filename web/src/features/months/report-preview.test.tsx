@@ -19,6 +19,7 @@ const report = {
   mess: { id: 7, name: "Green House", rounding_mode: "two_decimals" } as Mess,
   summary: { member_count: 1, expense_count: 0, expenses_paisa: 0, fixed_expenses_paisa: 0, meals_expenses_paisa: 0, fixed_bills_paisa: 0, fixed_charged_paisa: 0, meals_charged_paisa: 0, charged_paisa: 0, paid_paisa: 0, spent_paisa: 0, total_due_paisa: 0, total_credit_paisa: 0, rounding_extra_paisa: 0, cash_spent_paisa: 0, shared_extra_paisa: 0 },
   members: [{ member_id: 1, display_name: "Rahim", carry_in_paisa: 0, fixed_bill_paisa: 0, meals_bill_paisa: 0, share_paisa: 0, paid_paisa: 0, spent_paisa: 0, balance_paisa: 0 }],
+  breakdown: { lines: [], rounding: {} },
   payments: [],
   cash: { in_hand_paisa: 0, in_hand_fixed_paisa: 0, in_hand_meals_paisa: 0, owed_to_members_paisa: 0, owed_by_members_paisa: 0, unpaid_fixed_bills_paisa: 0, other_paisa: 0, extra_paisa: 0 },
   expenses: [],

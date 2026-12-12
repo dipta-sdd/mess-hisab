@@ -32,7 +32,7 @@ it('builds the report with per-person next-month totals matching the Fixed page'
 
     $data = $this->getJson(rUrl($mess, $month))->assertOk()->json('data');
 
-    expect(array_keys($data))->toBe(['month', 'mess', 'summary', 'members', 'payments', 'cash', 'expenses', 'meals', 'next_month']);
+    expect(array_keys($data))->toBe(['month', 'mess', 'summary', 'members', 'breakdown', 'payments', 'cash', 'expenses', 'meals', 'next_month']);
     expect($data['month']['id'])->toBe($month->id);
     expect($data['summary']['member_count'])->toBe(3);
     expect($data['summary']['expense_count'])->toBe(1);
@@ -43,6 +43,9 @@ it('builds the report with per-person next-month totals matching the Fixed page'
     foreach ($data['members'] as $m) {
         $balances[$m['member_id']] = $m['balance_paisa'];
         expect($m['share_paisa'])->toBe($m['fixed_bill_paisa'] + $m['meals_bill_paisa']);
+        // Step 1 of the report: the lines plus the rounding make up exactly the member's share.
+        $lines = collect($data['breakdown']['lines'])->sum(fn ($l) => $l['shares'][$m['member_id']] ?? 0);
+        expect($lines + $data['breakdown']['rounding'][$m['member_id']])->toBe($m['share_paisa']);
         // The one bazar was paid from the payer's pocket: it counts as spent, not as a deposit.
         expect($m['spent_paisa'])->toBe($m['member_id'] === $data['expenses'][0]['paid_by_member_id'] ? 90000 : 0);
     }
@@ -125,14 +128,14 @@ it('returns meals null when meal tracking is off', function () {
     $this->getJson(rUrl($mess, $month))->assertOk()->assertJsonPath('data.meals', null);
 });
 
-it('downloads the report as a one-page PDF', function () {
+it('downloads the report as a two-page PDF (the steps on page one, every expense on page two)', function () {
     [$mess, $month] = rClosed();
 
     $res = $this->get(rUrl($mess, $month).'/pdf')->assertOk()->assertHeader('Content-Type', 'application/pdf');
 
     expect($res->headers->get('Content-Disposition'))->toStartWith('attachment; filename="')->toEndWith('-report.pdf"');
     expect(substr($res->getContent(), 0, 5))->toBe('%PDF-');
-    expect(preg_match_all('#/Type\s*/Page[^s]#', $res->getContent()))->toBe(1);
+    expect(preg_match_all('#/Type\s*/Page[^s]#', $res->getContent()))->toBe(2);
 });
 
 it('gives the PDF the same 409s as the report, for members too', function () {

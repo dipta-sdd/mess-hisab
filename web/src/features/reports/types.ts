@@ -13,6 +13,8 @@ export interface MonthlyReport {
   members: ReportMember[];
   /** Every payment (deposit) of the month, by date then id. */
   payments: ReportPayment[];
+  /** Each member's share of the month, line by line (one line per bill, plus food by meals). */
+  breakdown: ReportBreakdown;
   /** Cash in the manager's hand at the end of the month, and why. */
   cash: ReportCash;
   /** Approved expenses of the month, by date then id. */
@@ -23,6 +25,12 @@ export interface MonthlyReport {
   next_month: ReportNextMonth | null;
   /** Only on a preview of an unclosed month: what would stop a real close. */
   preview?: { blocks: CloseBlock[]; surplus_available_paisa: number };
+}
+
+export interface ReportBreakdown {
+  lines: { category_id: number | null; name: string; group: Group; shares: Record<number, number>; total_paisa: number }[];
+  /** member_id → paisa left between the lines and the stored charge (whole-taka rounding). */
+  rounding: Record<number, number>;
 }
 
 export interface ReportSummary {
@@ -65,6 +73,8 @@ export interface ReportMember {
   paid_paisa: number;
   /** Approved expenses this member paid from their own pocket. */
   spent_paisa: number;
+  /** Spare cash shared equally when the month closed (already inside balance_paisa). */
+  shared_extra_paisa: number;
   /** Balance after the month; positive = credit, negative = due. */
   balance_paisa: number;
 }

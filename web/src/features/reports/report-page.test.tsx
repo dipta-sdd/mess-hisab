@@ -28,9 +28,17 @@ const report: MonthlyReport = {
     total_due_paisa: 80000, total_credit_paisa: 30000, rounding_extra_paisa: 0,
   },
   members: [
-    { member_id: 1, display_name: "Rahim", carry_in_paisa: 0, fixed_bill_paisa: 150000, meals_bill_paisa: 100000, share_paisa: 250000, paid_paisa: 120000, spent_paisa: 50000, balance_paisa: -80000 },
-    { member_id: 2, display_name: "Karim", carry_in_paisa: 0, fixed_bill_paisa: 150000, meals_bill_paisa: 100000, share_paisa: 250000, paid_paisa: 280000, spent_paisa: 0, balance_paisa: 30000 },
+    { member_id: 1, display_name: "Rahim", carry_in_paisa: 0, fixed_bill_paisa: 150000, meals_bill_paisa: 100000, share_paisa: 250000, paid_paisa: 120000, spent_paisa: 50000, shared_extra_paisa: 0, balance_paisa: -80000 },
+    { member_id: 2, display_name: "Karim", carry_in_paisa: 0, fixed_bill_paisa: 150000, meals_bill_paisa: 100000, share_paisa: 250000, paid_paisa: 280000, spent_paisa: 0, shared_extra_paisa: 0, balance_paisa: 30000 },
   ],
+  breakdown: {
+    lines: [
+      { category_id: 1, name: "Rent", group: "fixed", shares: { 1: 100000, 2: 100000 }, total_paisa: 200000 },
+      { category_id: 3, name: "Gas", group: "fixed", shares: { 1: 50000, 2: 50000 }, total_paisa: 100000 },
+      { category_id: null, name: "Food (by meals)", group: "meals", shares: { 1: 100000, 2: 100000 }, total_paisa: 200000 },
+    ],
+    rounding: { 1: 0, 2: 0 },
+  },
   payments: [
     { id: 1, member_id: 1, display_name: "Rahim", paid_on: "2026-10-03", group: "fixed", amount_paisa: 120000, note: null },
     { id: 2, member_id: 2, display_name: "Karim", paid_on: "2026-10-04", group: "meals", amount_paisa: 280000, note: null },
@@ -73,53 +81,46 @@ function mock(monthly: () => Response | Promise<Response> = () => HttpResponse.j
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe("ReportsPage", () => {
-  it("renders every section from the report", async () => {
+  it("shows step 1, step 2 and step 3, then the expense list", async () => {
     mock();
     renderWithProviders(<ReportsPage />, { messId: 7 });
 
     const summary = await screen.findByTestId("section-summary");
     expect(summary).toHaveTextContent("Green House");
     expect(summary).toHaveTextContent("October 2026");
-    expect(screen.getByTestId("tile-expenses")).toHaveTextContent("৳5,000.00");
-    expect(screen.getByTestId("tile-due")).toHaveTextContent("৳800.00");
-    expect(screen.getByTestId("tile-credit")).toHaveTextContent("৳300.00");
-    expect(screen.getByTestId("tile-meal-rate")).toHaveTextContent("৳33.33");
 
-    expect(screen.getByTestId("pay-row-2")).toHaveTextContent("Karim");
-    expect(screen.getByTestId("pay-row-2")).toHaveTextContent("৳2,800.00");
-    expect(screen.getByTestId("pay-total-all")).toHaveTextContent("৳4,500.00");
-    expect(screen.getByTestId("from-cash-total")).toHaveTextContent("৳3,000.00");
-    expect(screen.getByTestId("cash-in-hand")).toHaveTextContent("৳500.00");
-    expect(screen.getByTestId("cash-owe")).toHaveTextContent("-৳800.00");
+    // Step 1: each person's share, line by line, adding up to the charge
+    const share = screen.getByTestId("section-share");
+    expect(share).toHaveTextContent("Step 1");
+    expect(screen.getByTestId("share-line-0")).toHaveTextContent("Rent");
+    expect(screen.getByTestId("share-line-2")).toHaveTextContent("Food (by meals)");
+    expect(screen.getByTestId("share-1")).toHaveTextContent("৳2,500.00");
+    expect(screen.getByTestId("share-spent")).toHaveTextContent("৳5,000.00");
+    expect(screen.queryByTestId("share-rounding")).toBeNull();
 
-    expect(screen.getByTestId("chart-share-paid")).toBeInTheDocument();
-    expect(screen.getByTestId("chart-balances")).toBeInTheDocument();
-    expect(screen.getByTestId("pair-1")).toHaveTextContent("Rahim");
+    // Step 2: result per person
+    expect(screen.getByTestId("people-row-1")).toHaveTextContent("Due ৳800.00");
+    expect(screen.getByTestId("people-row-2")).toHaveTextContent("Credit ৳300.00");
+    expect(screen.getByTestId("account-check")).toHaveTextContent("৳500.00");
 
+    // Step 3: next month
     const next = screen.getByTestId("section-next");
-    expect(next).toHaveTextContent("To pay for November 2026");
-    expect(screen.getByTestId("next-deadline")).toHaveTextContent("Pay by");
-    expect(screen.getByTestId("stack-1")).toHaveTextContent("৳2,000.00");
-    const rahim = screen.getByTestId("next-row-1");
-    expect(within(rahim).getAllByRole("cell").map((c) => c.textContent)).toEqual(["৳1,000.00", "৳200.00", "৳800.00", "৳2,000.00"]);
-    expect(screen.getByTestId("next-row-2")).toHaveTextContent("Credit ৳300.00 from last month");
-    expect(within(screen.getByTestId("next-row-2")).getAllByRole("cell")[2]).toHaveTextContent("-৳300.00");
-    expect(screen.queryByTestId("next-totals")).not.toBeInTheDocument();
+    expect(next).toHaveTextContent("Step 3");
+    expect(next).toHaveTextContent("November 2026 starts");
+    expect(screen.getByTestId("next-row-1")).toHaveTextContent("৳2,000.00");
+    expect(screen.getByTestId("next-row-2")).toHaveTextContent("৳1,100.00");
 
-    expect(screen.getByTestId("expense-11")).toHaveTextContent("Shared cash");
-    expect(screen.getByTestId("expense-12")).toHaveTextContent("Karim");
+    // Bottom: every expense with its date and where the money came from
+    expect(screen.getByTestId("expense-11")).toHaveTextContent("Mess cash");
+    expect(screen.getByTestId("expense-12")).toHaveTextContent("Karim (own pocket)");
     expect(screen.getByTestId("expenses-total")).toHaveTextContent("৳5,000.00");
-
-    expect(screen.getByTestId("section-meals")).toBeInTheDocument();
-    expect(screen.getByTestId("meal-row-2")).toHaveTextContent("৳1,000.00");
+    expect(screen.getByTestId("pay-total-paid")).toHaveTextContent("৳4,000.00");
   });
 
-  it("hides the meals section when meals are not tracked", async () => {
-    mock(() => HttpResponse.json({ data: { ...report, meals: null } }));
+  it("shows a rounding line only when rounding moved some paisa", async () => {
+    mock(() => HttpResponse.json({ data: { ...report, breakdown: { ...report.breakdown, rounding: { 1: -1, 2: 0 } } } }));
     renderWithProviders(<ReportsPage />, { messId: 7 });
-    await screen.findByTestId("section-summary");
-    expect(screen.queryByTestId("section-meals")).toBeNull();
-    expect(screen.queryByTestId("tile-meal-rate")).toBeNull();
+    expect(await screen.findByTestId("share-rounding")).toHaveTextContent("Rounding to whole taka");
   });
 
   it("only offers closed months and requests the newest one", async () => {
@@ -164,15 +165,22 @@ describe("ReportsPage", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not load the report");
   });
 
-  it("Download PDF links to the server-made PDF of the picked month", async () => {
+  it("Download PDF fetches the server-made PDF of the picked month and saves it", async () => {
     mock();
+    let hit = "";
+    server.use(
+      http.get(/\/api\/messes\/7\/reports\/monthly\/\d+\/pdf$/, ({ request }) => {
+        hit = new URL(request.url).pathname;
+        return new HttpResponse("%PDF-1.4", { headers: { "Content-Type": "application/pdf", "Content-Disposition": 'attachment; filename="r.pdf"' } });
+      }),
+    );
+    const create = vi.fn(() => "blob:x");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: create, revokeObjectURL: vi.fn() }));
     renderWithProviders(<ReportsPage />, { messId: 7 });
     await screen.findByTestId("section-summary");
-    const assign = vi.fn();
-    vi.stubGlobal("location", { ...window.location, assign });
     await userEvent.setup().click(await screen.findByRole("button", { name: "Download PDF" }));
-    expect(assign).toHaveBeenCalledTimes(1);
-    expect(String(assign.mock.calls[0][0])).toMatch(/\/api\/messes\/7\/reports\/monthly\/\d+\/pdf$/);
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    expect(hit).toMatch(/\/api\/messes\/7\/reports\/monthly\/\d+\/pdf$/);
   });
 
   it("does not use landmarks that the print CSS hides", async () => {
@@ -188,7 +196,7 @@ describe("ReportsPage", () => {
     renderWithProviders(<ReportsPage />, { messId: 7, locale: "bn" });
     await screen.findByTestId("section-summary");
     expect(screen.getByTestId("section-next")).toHaveTextContent("নভেম্বর");
-    expect(screen.getByTestId("tile-expenses")).toHaveTextContent("৫,০০০.০০");
+    expect(screen.getByTestId("expenses-total")).toHaveTextContent("৫,০০০.০০");
     expect(screen.getByRole("button", { name: "পিডিএফ ডাউনলোড" })).toBeInTheDocument();
     expectBanglaOnly(["Green House"]);
   });

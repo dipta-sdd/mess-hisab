@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import type { Bill, CloseBillEdit, ItemResponse, ListResponse, Month, ZeroMealResolution } from "@/lib/api/contract";
-import { apiClient, postForFile } from "@/lib/api-client";
+import { apiClient, getForFile, postForFile } from "@/lib/api-client";
 import type { MonthlyReport } from "./types";
 
 export const reportKeys = {
@@ -72,6 +72,19 @@ export async function downloadPreviewPdf(messId: number, monthId: number, answer
   const a = document.createElement("a");
   a.href = url;
   a.download = filename ?? `mess-preview-${monthId}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+/** Fetches the closed month's PDF with the page's own session and saves it (a plain link navigation is blocked in installed apps). */
+export async function downloadMonthlyPdf(messId: number, monthId: number) {
+  const { blob, filename } = await getForFile(`${base(messId)}/reports/monthly/${monthId}/pdf`);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename ?? `mess-report-${monthId}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();
